@@ -32,9 +32,9 @@ public class PersonController {
             personRepository.save(new Person("Мария", "Сидорова", 28, "+79995556677", "Moscow"));
             personRepository.save(new Person("Анна", "Кузнецова", 22, "+79994443322", "Kazan"));
             personRepository.save(new Person("Сергей", "Смирнов", 35, "+79993332211", "Moscow"));
-            return ResponseEntity.ok("✅ Тестовые данные добавлены!");
+            return ResponseEntity.ok("Тестовые данные добавлены!");
         }
-        return ResponseEntity.ok("📊 Данные уже существуют!");
+        return ResponseEntity.ok("Данные уже существуют!");
     }
 
     @GetMapping
