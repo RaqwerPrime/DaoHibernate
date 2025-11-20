@@ -15,6 +15,17 @@ public class PersonController {
     private final PersonRepository personRepository;
 
 
+    @GetMapping("/hello")
+    public ResponseEntity<String> getHello() {
+        return ResponseEntity.ok("Привет!!!");
+    }
+
+    @GetMapping("/by")
+    public ResponseEntity<String> getBy() {
+        return ResponseEntity.ok("Пока!!!");
+    }
+
+
     @GetMapping("/by-city")
     public ResponseEntity<List<Person>> getPersonsByCity(@RequestParam String city) {
         List<Person> persons = personRepository.findByCityOfLiving(city);
