@@ -2,6 +2,7 @@ package araslanov.ruslan.orm.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -14,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)
 public class SecurityConfig {
 
     @Bean
@@ -21,9 +23,6 @@ public class SecurityConfig {
         httpSecurity.authorizeHttpRequests(
                         authz ->
                                 authz.requestMatchers("/persons/all").permitAll()
-                                        .requestMatchers("/persons/by-city").hasRole("USER")
-                                        .requestMatchers("/persons/by-name-surname").hasAnyRole("USER", "ADMIN")
-                                        .requestMatchers("/persons/younger-than").hasRole("ADMIN")
                                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -43,16 +42,22 @@ public class SecurityConfig {
         UserDetails user = User.builder()
                 .username("user")
                 .password(passwordEncoder().encode("password"))
-                .roles("USER")
+                .roles("READ")
+                .build();
+
+        UserDetails user2 = User.builder()
+                .username("user2")
+                .password(passwordEncoder().encode("password2"))
+                .roles("WRITE", "DELETE")
                 .build();
 
         UserDetails admin = User.builder()
                 .username("admin")
                 .password(passwordEncoder().encode("admin"))
-                .roles("ADMIN", "USER")
+                .roles("DELETE", "READ")
                 .build();
 
-        return new InMemoryUserDetailsManager(user, admin);
+        return new InMemoryUserDetailsManager(user, user2, admin);
 
     }
 

@@ -2,8 +2,11 @@ package araslanov.ruslan.orm.controler;
 
 import araslanov.ruslan.orm.domain.Person;
 import araslanov.ruslan.orm.repository.PersonRepository;
+import jakarta.annotation.security.RolesAllowed;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +30,7 @@ public class PersonController {
 
 
     @GetMapping("/by-city")
+    @Secured("ROLE_READ")
     public ResponseEntity<List<Person>> getPersonsByCity(@RequestParam String city) {
         List<Person> persons = personRepository.findByCityOfLiving(city);
         return ResponseEntity.ok(persons);
@@ -38,12 +42,14 @@ public class PersonController {
     }
 
     @GetMapping("/younger-than")
+    @RolesAllowed("WRITE")
     public ResponseEntity<List<Person>> getPersonYoungerThan(@RequestParam Integer age) {
         List<Person> persons = personRepository.findByIdAgeLessThanOrderByIdAgeAsc(age);
         return ResponseEntity.ok(persons);
     }
 
     @GetMapping("/by-name-surname")
+    @PreAuthorize("hasAnyRole('DELETE','WRITE')")
     public ResponseEntity<List<Person>> getPersonsByNameAndSurname(@RequestParam String name,
                                                                    @RequestParam String surname) {
         return personRepository.findByIdNameAndIdSurnameOptional(name, surname)
@@ -51,4 +57,10 @@ public class PersonController {
                 .orElse(ResponseEntity.noContent().build());
     }
 
+    @GetMapping("/my-profile")
+    @PreAuthorize("#username == authentication.name")
+    public ResponseEntity<String> getMyProfile(@RequestParam String username) {
+        return ResponseEntity.ok("Профиль пользователя: " + username);
+    }
 }
+
